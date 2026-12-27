@@ -30,6 +30,6 @@ jobs:
       - name: Publish due jobs
         run: python cloud/run_jobs.py
         env:
-          SECRETS_JSON: ${{ toJSON(secrets) }}
+          META_PAGE_TOKEN__SARA_MISHMISH: ${{ secrets.META_PAGE_TOKEN__SARA_MISHMISH }}
           GH_TOKEN: ${{ github.token }}
           ONLY_JOB: ${{ github.event.inputs.only_job }}

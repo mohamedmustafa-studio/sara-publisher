@@ -1,4 +1,4 @@
-﻿"""Cloud runner for Sara Publisher (GitHub Actions).
+"""Cloud runner for Sara Publisher (GitHub Actions).
 
 Publishes the jobs in jobs/*.json whose time has come, so the PC can be off:
 Instagram reels, Instagram carousels, Instagram stories and Facebook stories.
@@ -22,7 +22,6 @@ JOBS = ROOT / "jobs"
 DONE = JOBS / "done"
 WINDOW_MIN = int(os.environ.get("WINDOW_MIN", "50"))
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
-SECRETS = json.loads(os.environ.get("SECRETS_JSON") or "{}")
 ONLY = os.environ.get("ONLY_JOB", "").strip()
 
 
@@ -40,7 +39,7 @@ def log(msg):
 
 def token_for(brand):
     key = "META_PAGE_TOKEN__" + brand.upper().replace("-", "_")
-    tok = SECRETS.get(key)
+    tok = os.environ.get(key)
     if not tok:
         raise JobError(f"missing secret {key}")
     return tok

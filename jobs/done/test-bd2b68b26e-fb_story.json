@@ -1,0 +1,9 @@
+{
+ "id": "test-bd2b68b26e-fb_story",
+ "type": "fb_story",
+ "pid": "bd2b68b26e",
+ "run_at": "2026-12-27T20:28:58Z",
+ "note": "test: photo uploaded and deleted, not published",
+ "done": true,
+ "finished_at": "2026-12-27T20:31:48.435574+00:00"
+}

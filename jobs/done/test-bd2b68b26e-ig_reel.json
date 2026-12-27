@@ -1,0 +1,10 @@
+{
+ "id": "test-bd2b68b26e-ig_reel",
+ "type": "ig_reel",
+ "pid": "bd2b68b26e",
+ "run_at": "2026-12-27T20:28:58Z",
+ "container_id": "18245711500319529",
+ "note": "test: processed, not published",
+ "done": true,
+ "finished_at": "2026-12-27T20:32:47.822785+00:00"
+}

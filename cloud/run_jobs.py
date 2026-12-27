@@ -1,4 +1,4 @@
-"""Cloud runner for Sara Publisher (GitHub Actions).
+﻿"""Cloud runner for Sara Publisher (GitHub Actions).
 
 Publishes the jobs in jobs/*.json whose time has come, so the PC can be off:
 Instagram reels, Instagram carousels, Instagram stories and Facebook stories.
@@ -202,7 +202,7 @@ def main():
     jobs = []
     for p in sorted(JOBS.glob("*.json")):
         job = json.loads(p.read_text(encoding="utf-8"))
-        if ONLY and job["id"] != ONLY:
+        if ONLY and not job["id"].startswith(ONLY):
             continue
         when = datetime.fromisoformat(job["run_at"].replace("Z", "+00:00"))
         if ONLY or when <= now() + timedelta(minutes=WINDOW_MIN):

@@ -1,0 +1,10 @@
+{
+ "id": "test-bd2b68b26e-ig_story",
+ "type": "ig_story",
+ "pid": "bd2b68b26e",
+ "run_at": "2026-12-27T20:28:58Z",
+ "container_id": "18245711551319529",
+ "note": "test: story ready, not published",
+ "done": true,
+ "finished_at": "2026-12-27T20:33:11.161929+00:00"
+}

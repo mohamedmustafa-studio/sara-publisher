@@ -1,0 +1,23 @@
+{
+ "id": "9e928869ef-visibility",
+ "pid": "9e928869ef",
+ "type": "visibility",
+ "brand": "sara-mishmish",
+ "tag": null,
+ "test": false,
+ "run_at": "2026-12-31T18:40:00Z",
+ "ig_user_id": "17841409585865426",
+ "page_id": "1486303871238988",
+ "checks": [
+  {
+   "kind": "fb_video",
+   "id": "2629095470934101",
+   "label": "ريل فيسبوك"
+  },
+  {
+   "kind": "youtube",
+   "id": "abFJs_JT1Pw",
+   "label": "يوتيوب"
+  }
+ ]
+}

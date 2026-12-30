@@ -177,8 +177,50 @@ def run_fb_story(job, tok, when, test):
     return {"post_id": r.get("post_id"), "late_minutes": late}
 
 
+BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                         "(KHTML, like Gecko) Chrome/131 Safari/537.36", "Accept-Language": "en-US"}
+
+
+def visible(check):
+    """Opens the post the way a stranger would: no login, no token."""
+    kind, vid = check["kind"], check["id"]
+    for attempt in range(3):
+        try:
+            if kind == "fb_video":
+                href = requests.utils.quote(f"https://www.facebook.com/reel/{vid}", safe="")
+                t = requests.get(f"https://www.facebook.com/plugins/video.php?href={href}&show_text=false",
+                                 headers=BROWSER, timeout=60).text
+                if "may no longer exist" in t or "permission to view" in t:
+                    return False
+                return ".mp4" in t
+            if kind == "youtube":
+                r = requests.get("https://www.youtube.com/oembed", timeout=60,
+                                 params={"url": f"https://youtu.be/{vid}", "format": "json"})
+                return r.status_code == 200
+            return True
+        except requests.RequestException:
+            time.sleep(10)
+    raise JobError(f"could not open {kind} {vid}")
+
+
+def run_visibility(job, tok, when, test):
+    sleep_until(when)
+    hidden = []
+    for c in job["checks"]:
+        ok = visible(c)
+        if not ok:   # one more try after a few minutes before raising the alarm
+            time.sleep(300)
+            ok = visible(c)
+        log(f"visibility {c['kind']} {c['id']}: {'public' if ok else 'HIDDEN'}")
+        if not ok:
+            hidden.append(c.get("label", c["kind"]))
+    if hidden:
+        raise JobError("مش ظاهر للعامة: " + "، ".join(hidden))
+    return {"note": "اتأكدنا إنه ظاهر للعامة: " + "، ".join(c.get("label", c["kind"]) for c in job["checks"])}
+
+
 RUNNERS = {"ig_reel": run_ig_reel, "ig_carousel": run_ig_carousel,
-           "ig_story": run_ig_story, "fb_story": run_fb_story}
+           "ig_story": run_ig_story, "fb_story": run_fb_story, "visibility": run_visibility}
 
 
 def git_commit(msg):
@@ -218,9 +260,10 @@ def main():
         try:
             tok = token_for(job["brand"])
             # make the media public only a few minutes before it is needed
-            sleep_until(when - timedelta(minutes=int(job.get("lead_min", 8))))
-            release_public(job["tag"])
-            made_public = True
+            if job.get("tag"):
+                sleep_until(when - timedelta(minutes=int(job.get("lead_min", 8))))
+                release_public(job["tag"])
+                made_public = True
             result.update(RUNNERS[job["type"]](job, tok, when, test))
             result["done"] = True
             log(f"OK {job['id']}: {result}")
@@ -229,7 +272,7 @@ def main():
             result.update({"done": False, "error": str(e)[:500]})
             log(f"FAILED {job['id']}: {e}")
         finally:
-            if made_public or job.get("test"):
+            if job.get("tag") and (made_public or job.get("test")):
                 release_delete(job["tag"])
         result["finished_at"] = now().isoformat()
         (DONE / f"{job['id']}.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
